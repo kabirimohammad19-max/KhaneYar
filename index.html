@@ -2,118 +2,128 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>خانه‌یار</title>
 <style>
 body {
   font-family: Tahoma, sans-serif;
-  background: #eef3f8;
+  background: #f1f5f9;
+  margin: 0;
+  padding: 20px;
   text-align: center;
-  padding: 25px 12px;
 }
-.box {
+.container {
+  max-width: 420px;
+  margin: 50px auto;
   background: white;
-  max-width: 380px;
-  margin: 35px auto;
-  padding: 24px;
+  padding: 25px;
   border-radius: 15px;
   box-shadow: 0 3px 15px #ccc;
 }
+h1 { color: #1677a5; }
 input, button {
   width: 100%;
   box-sizing: border-box;
-  padding: 14px;
-  margin: 10px 0;
+  padding: 13px;
+  margin: 9px 0;
   border-radius: 8px;
   font-size: 16px;
 }
-input { border: 1px solid #bbb; }
+input { border: 1px solid #ccc; }
 button {
-  background: #1769aa;
+  background: #1677a5;
   color: white;
   border: none;
   cursor: pointer;
 }
-#message { color: #c62828; }
-#home { display: none; }
+.menu button { background: #198754; }
+#message { color: #c00; }
 </style>
 </head>
 <body>
 
-<div class="box" id="login">
-  <h2>🏠 خانه‌یار</h2>
-  <p>ورود اعضای خانواده</p>
-  <input id="email" type="email" placeholder="ایمیل">
-  <input id="password" type="password" placeholder="رمز عبور">
-  <button id="loginBtn">ورود به خانه‌یار</button>
-  <p id="message"></p>
+<div class="container">
+<h1>🏠 خانه‌یار</h1>
+<p>سامانه مدیریت خانواده</p>
+
+<div id="login">
+<h3>ورود به خانه‌یار</h3>
+<input id="email" type="email" placeholder="ایمیل">
+<input id="password" type="password" placeholder="رمز عبور">
+<button onclick="login()">ورود</button>
+<button onclick="resetPassword()">بازیابی رمز عبور</button>
+<p id="message"></p>
 </div>
 
-<div class="box" id="home">
-  <h2>به خانه‌یار خوش آمدید 🌷</h2>
-  <p>ورود شما موفق بود.</p>
-  <button id="logoutBtn">خروج</button>
+<div id="home" style="display:none">
+<h2>خوش آمدید 🌹</h2>
+<div class="menu">
+<button>اعضای خانواده</button>
+<button>برنامه خانواده</button>
+<button>یادآوری‌ها</button>
+<button>کارهای روزانه</button>
+<button>پیام‌های خانواده</button>
+</div>
+<button onclick="logout()">خروج از حساب</button>
+</div>
 </div>
 
 <script type="module">
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+ getAuth, signInWithEmailAndPassword,
+ sendPasswordResetEmail, onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+// تنظیمات Firebase خودت را اینجا قرار بده
 const firebaseConfig = {
-  apiKey: "AIzaSyACxbvF5KjzW61OZ93pLSVFAMhbX1OjLAw",
+  apiKey: "YOUR_API_KEY",
   authDomain: "khaneyar-3d3b0.firebaseapp.com",
   projectId: "khaneyar-3d3b0",
   storageBucket: "khaneyar-3d3b0.firebasestorage.app",
-  messagingSenderId: "740466219009",
-  appId: "1:740466219009:web:4d52634439fd46ef01c800",
-  measurementId: "G-EE7NY9HM0T"
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-const loginBox = document.getElementById("login");
-const homeBox = document.getElementById("home");
-const message = document.getElementById("message");
+window.login = async function() {
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const message = document.getElementById("message");
+ try {
+   await signInWithEmailAndPassword(auth, email, password);
+   message.innerText = "";
+ } catch(error) {
+   message.innerText = "خطای ورود: " + error.message;
+ }
+};
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  message.textContent = "";
+window.resetPassword = async function() {
+ const email = document.getElementById("email").value.trim();
+ const message = document.getElementById("message");
+ if (!email) {
+   message.innerText = "ابتدا ایمیل را وارد کن";
+   return;
+ }
+ try {
+   await sendPasswordResetEmail(auth, email);
+   message.innerText = "لینک بازیابی رمز به ایمیلت ارسال شد.";
+ } catch(error) {
+   message.innerText = "خطا: " + error.message;
+ }
+};
 
-  if (!email || !password) {
-    message.textContent = "ایمیل و رمز عبور را وارد کنید.";
-    return;
-  }
+window.logout = async function() {
+ await signOut(auth);
+};
 
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    message.textContent = "خطای ورود: " + error.message;
-  }
-});
-
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    loginBox.style.display = "none";
-    homeBox.style.display = "block";
-  } else {
-    loginBox.style.display = "block";
-    homeBox.style.display = "none";
-  }
-});
-
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-  await signOut(auth);
+onAuthStateChanged(auth, user => {
+ document.getElementById("login").style.display = user ? "none" : "block";
+ document.getElementById("home").style.display = user ? "block" : "none";
 });
 </script>
-
 </body>
 </html>
