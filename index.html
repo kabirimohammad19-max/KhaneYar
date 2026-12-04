@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>خانه‌یار</title>
+
 <style>
 body {
   font-family: Tahoma, sans-serif;
@@ -12,6 +13,7 @@ body {
   padding: 20px;
   text-align: center;
 }
+
 .container {
   max-width: 420px;
   margin: 50px auto;
@@ -20,7 +22,9 @@ body {
   border-radius: 15px;
   box-shadow: 0 3px 15px #ccc;
 }
+
 h1 { color: #1677a5; }
+
 input, button {
   width: 100%;
   box-sizing: border-box;
@@ -29,105 +33,219 @@ input, button {
   border-radius: 8px;
   font-size: 16px;
 }
+
 input { border: 1px solid #ccc; }
+
 button {
   background: #1677a5;
   color: white;
   border: none;
   cursor: pointer;
 }
-.menu button { background: #198754; }
-#message { color: #c00; }
+
+button:disabled {
+  opacity: 0.6;
+}
+
+.menu button {
+  background: #198754;
+}
+
+#message {
+  color: #c00;
+  font-size: 14px;
+}
+
+#section {
+  display: none;
+  padding: 15px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  margin-top: 15px;
+}
 </style>
 </head>
+
 <body>
 
 <div class="container">
+
 <h1>🏠 خانه‌یار</h1>
 <p>سامانه مدیریت خانواده</p>
 
 <div id="login">
+
 <h3>ورود به خانه‌یار</h3>
-<input id="email" type="email" placeholder="ایمیل">
-<input id="password" type="password" placeholder="رمز عبور">
-<button onclick="login()">ورود</button>
-<button onclick="resetPassword()">بازیابی رمز عبور</button>
+
+<input id="email" type="email"
+placeholder="ایمیل">
+
+<input id="password" type="password"
+placeholder="رمز عبور">
+
+<button id="loginBtn">ورود</button>
+
+<button id="resetBtn">بازیابی رمز عبور</button>
+
 <p id="message"></p>
+
 </div>
 
 <div id="home" style="display:none">
+
 <h2>خوش آمدید 🌹</h2>
+
 <div class="menu">
-<button>اعضای خانواده</button>
-<button>برنامه خانواده</button>
-<button>یادآوری‌ها</button>
-<button>کارهای روزانه</button>
-<button>پیام‌های خانواده</button>
+
+<button data-section="اعضای خانواده">اعضای خانواده</button>
+
+<button data-section="برنامه خانواده">برنامه خانواده</button>
+
+<button data-section="یادآوری‌ها">یادآوری‌ها</button>
+
+<button data-section="کارهای روزانه">کارهای روزانه</button>
+
+<button data-section="پیام‌های خانواده">پیام‌های خانواده</button>
+
 </div>
-<button onclick="logout()">خروج از حساب</button>
+
+<div id="section">
+<h3 id="sectionTitle"></h3>
+<p>این قسمت در حال آماده‌سازی است.</p>
+<button id="backBtn">بازگشت به منو</button>
 </div>
+
+<button id="logoutBtn">خروج از حساب</button>
+
+</div>
+
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
- getAuth, signInWithEmailAndPassword,
- sendPasswordResetEmail, onAuthStateChanged,
- signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// تنظیمات Firebase خودت را اینجا قرار بده
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getAuth,
+ signInWithEmailAndPassword,
+ sendPasswordResetEmail,
+ onAuthStateChanged,
+ signOut
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// تنظیمات Firebase
+
 const firebaseConfig = {
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyACxbvF5KjzW61OZ93pLSVFAMhbX1OjLAw",
-  authDomain: "khaneyar-3d3b0.firebaseapp.com",
-  projectId: "khaneyar-3d3b0",
-  storageBucket: "khaneyar-3d3b0.firebasestorage.app",
-  messagingSenderId: "740466219009",
-  appId: "1:740466219009:web:4d52634439fd46ef01c800",
-  measurementId: "G-EE7NY9HM0T"
-};
+ apiKey: "AIzaSyACxbvF5KjzW61OZ93pLSVFAMhbX1OjLAw",
+ authDomain: "khaneyar-3d3b0.firebaseapp.com",
+ projectId: "khaneyar-3d3b0",
+ storageBucket: "khaneyar-3d3b0.firebasestorage.app",
+ messagingSenderId: "740466219009",
+ appId: "1:740466219009:web:4d52634439fd46ef01c800",
+ measurementId: "G-EE7NY9HM0T"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-window.login = async function() {
+const loginBox = document.getElementById("login");
+const homeBox = document.getElementById("home");
+const message = document.getElementById("message");
+
+// ورود
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+
  const email = document.getElementById("email").value.trim();
  const password = document.getElementById("password").value;
- const message = document.getElementById("message");
+
+ if (!email || !password) {
+   message.innerText = "ایمیل و رمز عبور را وارد کنید.";
+   return;
+ }
+
+ const btn = document.getElementById("loginBtn");
+ btn.disabled = true;
+ message.innerText = "در حال ورود...";
+
  try {
    await signInWithEmailAndPassword(auth, email, password);
    message.innerText = "";
- } catch(error) {
+ } catch (error) {
    message.innerText = "خطای ورود: " + error.message;
+ } finally {
+   btn.disabled = false;
  }
-};
 
-window.resetPassword = async function() {
+});
+
+// بازیابی رمز
+
+document.getElementById("resetBtn").addEventListener("click", async () => {
+
  const email = document.getElementById("email").value.trim();
- const message = document.getElementById("message");
+
  if (!email) {
-   message.innerText = "ابتدا ایمیل را وارد کن";
+   message.innerText = "ابتدا ایمیل خود را وارد کنید.";
    return;
  }
+
  try {
    await sendPasswordResetEmail(auth, email);
-   message.innerText = "لینک بازیابی رمز به ایمیلت ارسال شد.";
- } catch(error) {
+   message.innerText = "لینک بازیابی رمز به ایمیل شما ارسال شد.";
+ } catch (error) {
    message.innerText = "خطا: " + error.message;
  }
-};
 
-window.logout = async function() {
- await signOut(auth);
-};
-
-onAuthStateChanged(auth, user => {
- document.getElementById("login").style.display = user ? "none" : "block";
- document.getElementById("home").style.display = user ? "block" : "none";
 });
+
+// خروج
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+
+ try {
+   await signOut(auth);
+ } catch (error) {
+   alert("خطا در خروج: " + error.message);
+ }
+
+});
+
+// کنترل وضعیت ورود
+
+onAuthStateChanged(auth, (user) => {
+
+ loginBox.style.display = user ? "none" : "block";
+ homeBox.style.display = user ? "block" : "none";
+
+});
+
+// منوها
+
+document.querySelectorAll("[data-section]").forEach(button => {
+
+ button.addEventListener("click", () => {
+
+   document.getElementById("sectionTitle").innerText =
+   button.dataset.section;
+
+   document.getElementById("section").style.display = "block";
+
+ });
+
+});
+
+// بازگشت
+
+document.getElementById("backBtn").addEventListener("click", () => {
+
+ document.getElementById("section").style.display = "none";
+
+});
+
 </script>
+
 </body>
 </html>
