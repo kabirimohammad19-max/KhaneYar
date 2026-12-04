@@ -2,64 +2,119 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>خانه‌یار</title>
 <style>
 body {
   font-family: Tahoma, sans-serif;
-  background: #f1f5f9;
-  margin: 0;
-  padding: 20px;
+  background: #eef3f8;
   text-align: center;
+  padding: 30px 15px;
 }
-header {
-  background: #145da0;
-  color: white;
+.box {
+  background: white;
+  max-width: 380px;
+  margin: 40px auto;
   padding: 25px;
   border-radius: 15px;
+  box-shadow: 0 3px 15px #ccc;
 }
-.card {
-  background: white;
-  margin: 15px 0;
-  padding: 20px;
-  border-radius: 12px;
-}
-button {
-  background: #145da0;
-  color: white;
-  border: none;
-  padding: 12px 25px;
+input, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin: 10px 0;
   border-radius: 8px;
   font-size: 16px;
 }
+input { border: 1px solid #bbb; }
+button {
+  background: #1769aa;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+#message { color: #c62828; }
+#home { display: none; }
 </style>
 </head>
 <body>
 
-<header>
-<h1>خانه‌یار</h1>
-<p>مدیریت هوشمند خانواده</p>
-</header>
-
-<div class="card">
-<h3>خوش آمدید به خانه‌یار</h3>
-<p>همه امور خانواده در یک جا</p>
+<div class="box" id="login">
+  <h2>🏠 خانه‌یار</h2>
+  <p>ورود اعضای خانواده</p>
+  <input id="email" type="email" placeholder="ایمیل">
+  <input id="password" type="password" placeholder="رمز عبور">
+  <button id="loginBtn">ورود به خانه‌یار</button>
+  <p id="message"></p>
 </div>
 
-<div class="card">
-<h3>اعضای خانواده</h3>
-<p>مدیریت اعضای خانواده</p>
+<div class="box" id="home">
+  <h2>به خانه‌یار خوش آمدید 🌷</h2>
+  <p>ورود شما موفق بود.</p>
+  <button id="logoutBtn">خروج</button>
 </div>
 
-<div class="card">
-<h3>یادآوری‌ها</h3>
-<p>برنامه‌ریزی و یادآوری کارها</p>
-</div>
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 
-<div class="card">
-<h3>اطلاعیه‌ها</h3>
-<p>پیام‌های خانوادگی</p>
-</div>
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyACxbvF5KjzW61OZ93pLSVFAMhbX1OjLAw",
+  authDomain: "khaneyar-3d3b0.firebaseapp.com",
+  projectId: "khaneyar-3d3b0",
+  storageBucket: "khaneyar-3d3b0.firebasestorage.app",
+  messagingSenderId: "740466219009",
+  appId: "1:740466219009:web:4d52634439fd46ef01c800",
+  measurementId: "G-EE7NY9HM0T"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const loginBox = document.getElementById("login");
+const homeBox = document.getElementById("home");
+const message = document.getElementById("message");
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  message.textContent = "";
+
+  if (!email || !password) {
+    message.textContent = "ایمیل و رمز عبور را وارد کنید.";
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    message.textContent = "ورود ناموفق بود. ایمیل و رمز را بررسی کنید.";
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    loginBox.style.display = "none";
+    homeBox.style.display = "block";
+  } else {
+    loginBox.style.display = "block";
+    homeBox.style.display = "none";
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+});
+</script>
 
 </body>
 </html>
